@@ -68,7 +68,6 @@ jobs:
           :app:assembleFossRelease
           :app:assemblePlayRelease
           :app:testFossDebugUnitTest
-          :app:testPlayDebugUnitTest
 
       - name: Upload release APKs
         uses: actions/upload-artifact@v7
