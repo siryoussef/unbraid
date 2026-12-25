@@ -12,13 +12,13 @@ plugins {
 val signing = Properties().apply {
     rootProject.file(".secrets/signing.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
-val compileSdkVersion = providers.gradleProperty("androidCompileSdk").orNull?.toInt() ?: 37
+val buildCompileSdk = providers.gradleProperty("androidCompileSdk").orNull?.toInt() ?: 37
 
 android {
     // Android classes in JVM unit tests (Log, for one) do nothing instead of throwing.
     testOptions { unitTests.isReturnDefaultValues = true }
     namespace = "app.unbraid"
-    compileSdk = compileSdkVersion
+    compileSdk = buildCompileSdk
     defaultConfig {
         applicationId = "app.unbraid"
         minSdk = 29
@@ -75,7 +75,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().matching { "Un
 
 // The engine is built locally (tools/build-libbox.sh), so the build accepts only the libbox.aar whose SHA-256 is
 // committed beside it: a swapped or stale AAR fails here instead of shipping.
-val verifyLibbox by tasks.registering {
+val verifyLibbox = tasks.register("verifyLibbox") {
     val aar = layout.projectDirectory.file("libs/libbox.aar").asFile // plain files: the configuration cache keeps them
     val sum = layout.projectDirectory.file("libs/libbox.aar.sha256").asFile
     inputs.files(aar, sum)
