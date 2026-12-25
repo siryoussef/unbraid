@@ -12,12 +12,13 @@ plugins {
 val signing = Properties().apply {
     rootProject.file(".secrets/signing.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
+val compileSdkVersion = providers.gradleProperty("androidCompileSdk").orNull?.toInt() ?: 37
 
 android {
     // Android classes in JVM unit tests (Log, for one) do nothing instead of throwing.
     testOptions { unitTests.isReturnDefaultValues = true }
     namespace = "app.unbraid"
-    compileSdk = 37
+    compileSdk = compileSdkVersion
     defaultConfig {
         applicationId = "app.unbraid"
         minSdk = 29
