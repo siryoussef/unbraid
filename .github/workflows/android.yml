@@ -48,12 +48,8 @@ jobs:
 
       - uses: android-actions/setup-android@v4
         with:
-          # API 37 is not available through sdkmanager yet; the app still targets 37.
-          packages: 'platforms;android-36 ndk;28.2.13676358'
-
-      - name: List available Android platforms
-        if: github.event_name == 'workflow_dispatch'
-        run: sdkmanager --list --channel=3 | grep -E 'platforms;android-[0-9]+([.][0-9]+)?' || true
+          # SDK Manager publishes the current API 37 platform under its 37.2 package ID.
+          packages: 'platforms;android-37.2 ndk;28.2.13676358'
 
       - name: Cache Go modules
         uses: actions/cache@v6
@@ -67,7 +63,6 @@ jobs:
       - name: Build release variants and run unit tests
         run: >-
           ./gradlew
-          -PandroidCompileSdk=36
           --no-daemon
           --stacktrace
           :app:assembleFossRelease
