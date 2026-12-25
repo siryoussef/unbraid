@@ -380,14 +380,33 @@ const val PROFILE_NAME = 12
 
 private fun chars(s: String) = java.text.BreakIterator.getCharacterInstance().apply { setText(s) }
 
+internal fun nextGraphemeBoundary(s: String, boundaries: java.text.BreakIterator): Int {
+    while (true) {
+        val boundary = boundaries.next()
+        if (boundary == java.text.BreakIterator.DONE) return boundary
+        if (boundary == s.length) return boundary
+        val previous = s.codePointBefore(boundary)
+        val next = s.codePointAt(boundary)
+        val nextType = Character.getType(next)
+        val joinsNext = next == 0x200D ||
+            nextType == Character.NON_SPACING_MARK.toInt() ||
+            nextType == Character.COMBINING_SPACING_MARK.toInt() ||
+            nextType == Character.ENCLOSING_MARK.toInt() ||
+            next in 0xFE00..0xFE0F || next in 0xE0100..0xE01EF ||
+            next in 0x1F3FB..0x1F3FF
+        val joinsPrevious = previous == 0x200D
+        if (!joinsPrevious && !joinsNext) return boundary
+    }
+}
+
 /** Bidirectional controls and line separators, refused in profile names. */
 private const val BIDI = "\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2066\u2067\u2068\u2069\u061C\u2028\u2029"
 
 /** Characters people see in [s] ([PROFILE_NAME] counts these, not UTF-16 units). */
-fun graphemes(s: String): Int = chars(s).let { b -> var n = 0; while (b.next() != java.text.BreakIterator.DONE) n++; n }
+fun graphemes(s: String): Int = chars(s).let { b -> var n = 0; while (nextGraphemeBoundary(s, b) != java.text.BreakIterator.DONE) n++; n }
 
 /** The first [n] characters people see of [s], never splitting one. */
-fun String.takeGraphemes(n: Int): String = chars(this).let { b -> var end = 0; repeat(n) { b.next().takeIf { it != java.text.BreakIterator.DONE }?.let { end = it } }; take(end) }
+fun String.takeGraphemes(n: Int): String = chars(this).let { b -> var end = 0; repeat(n) { nextGraphemeBoundary(this, b).takeIf { it != java.text.BreakIterator.DONE }?.let { end = it } }; take(end) }
 
 /**
  * The newest [Setup.version]. 2: every value is written, defaults too (older files left out those equal to a default).

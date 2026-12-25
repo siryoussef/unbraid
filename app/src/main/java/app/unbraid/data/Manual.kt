@@ -38,9 +38,9 @@ object Manual {
         val s = plain(raw)
         if (s.length <= max) return s
         val b = java.text.BreakIterator.getCharacterInstance().apply { setText(s) }
-        var end = b.first()
+        var end = 0
         while (true) {
-            val next = b.next()
+            val next = nextGraphemeBoundary(s, b)
             if (next == java.text.BreakIterator.DONE || next > max) return s.take(end)
             end = next
         }
