@@ -3,7 +3,21 @@ name: Android
 on:
   push:
     branches: [main]
+    paths:
+      - app/**
+      - tools/**
+      - build.gradle.kts
+      - settings.gradle.kts
+      - gradle.properties
+      - gradle/**
   pull_request:
+    paths:
+      - app/**
+      - tools/**
+      - build.gradle.kts
+      - settings.gradle.kts
+      - gradle.properties
+      - gradle/**
   workflow_dispatch:
 
 permissions:
@@ -17,6 +31,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -60,3 +76,33 @@ jobs:
           path: app/build/outputs/apk/*/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: unbraid-release-apks
+          path: release-apks
+
+      - name: Publish unsigned prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_SHA}"
+          files=(release-apks/*/release/*.apk)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Unbraid build ${GITHUB_SHA:0:7}" \
+              --notes "Automatically built from commit $GITHUB_SHA. These APKs are unsigned and cannot be installed as-is; sign them before use." \
+              --prerelease
+          fi
