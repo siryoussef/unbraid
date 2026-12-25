@@ -40,7 +40,7 @@ LIMITS
 - Android allows one active VPN at a time. unbraid cannot run next to another VPN app, even a provider's own.
 - Provider limits still apply. Mullvad counts unbraid as one device. Others may limit how many exits run at once.
 - Work profile apps are outside the VPN.
-- Needs Android 13 or later on a 64-bit ARM device.
+- Needs Android 10 or later on a 64-bit ARM device.
 
 PRIVACY
 No ads and no unbraid account. We add no analytics of our own. unbraid has no servers. Its own requests (sign-ins, server lists, update check) use your normal connection, not the VPN. It connects to:

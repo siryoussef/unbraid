@@ -36,8 +36,9 @@ internal object TaildropShare {
 
     /** The authorities this app's own providers answer to: no share may name one of them. */
     private fun own(ctx: Context): Set<String> = runCatching {
-        ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_PROVIDERS.toLong()))
-            .providers.orEmpty().flatMap { (it.authority ?: "").split(';') }.filter { it.isNotBlank() }.toSet()
+        @Suppress("DEPRECATION")
+        val packageInfo = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PROVIDERS)
+        packageInfo.providers.orEmpty().flatMap { (it.authority ?: "").split(';') }.filter { it.isNotBlank() }.toSet()
     }.getOrDefault(emptySet())
 
     /** What an intent carries, read without trusting it: a hostile extra counts as one refused entry; each list is cut at the limit. */

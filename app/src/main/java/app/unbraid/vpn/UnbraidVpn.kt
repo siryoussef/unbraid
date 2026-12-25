@@ -2223,7 +2223,8 @@ class UnbraidVpn : VpnService(), PlatformInterface, CommandServerHandler {
     private fun scheduleResume(wake: Long): Boolean {
         val am = getSystemService(AlarmManager::class.java)
         val at = resumeIntent(wake, PendingIntent.FLAG_UPDATE_CURRENT)
-        val exact = am.canScheduleExactAlarms() && runCatching { am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, wake, at) }.isSuccess
+        val exactAllowed = android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+        val exact = exactAllowed && runCatching { am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, wake, at) }.isSuccess
         if (!exact) am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, wake, at)
         return exact
     }

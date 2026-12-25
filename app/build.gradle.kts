@@ -20,7 +20,7 @@ android {
     compileSdk = 37
     defaultConfig {
         applicationId = "app.unbraid"
-        minSdk = 33
+        minSdk = 29
         targetSdk = 37
         versionCode = 131
         versionName = "3.8.2"

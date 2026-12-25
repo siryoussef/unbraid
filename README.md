@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/quiet-crafts/unbraid/releases/latest"><img src="https://img.shields.io/github/v/release/quiet-crafts/unbraid?label=download&color=FFA66B" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Android-13%2B-8EE0A8" alt="Android 13 or later">
+  <img src="https://img.shields.io/badge/Android-10%2B-8EE0A8" alt="Android 10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-7CC4FF" alt="GPL-3.0 licence"></a>
   <a href="https://unbraid.app"><img src="https://img.shields.io/badge/website-unbraid.app-C9A7FF" alt="Website"></a>
   <a href="https://github.com/quiet-crafts/unbraid-mac"><img src="https://img.shields.io/badge/also%20on-macOS-8EE0A8?logo=apple&logoColor=white" alt="Also on macOS"></a>
@@ -162,7 +162,7 @@ only receiving can pause for a while. If it doesn't continue by itself, start it
 Apps that go through unbraid use IPv4 only (the older, most common kind of internet address), and IPv6 is blocked
 for them. Apps that Android leaves outside the VPN can still use your normal IPv6.
 
-The app needs Android 13 or later on a 64-bit ARM phone. To update, download the new APK from the releases page and
+The app needs Android 10 or later on a 64-bit ARM phone. To update, download the new APK from the releases page and
 install it over the old one; your settings stay. The GitHub version can also check for a newer version about once a
 day. From 3.2.2 that's on by default, also where it was off before, and it shows a notification when one is out.
 Turn it off in Settings, About & support. It asks unbraid.app for a small file and identifies itself only as

@@ -98,7 +98,7 @@ abstract class LiveTile<T>(private val changes: () -> Flow<T>) : TileService() {
 
     override fun onStopListening() { job?.cancel() }
 
-    // Android 13 (minSdk) only has the Intent overload; 14+ takes the PendingIntent.
+    // The Intent overload works before Android 14; 14+ takes the PendingIntent.
     @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
     protected fun openApp(open: Intent, code: Int = 0, flags: Int = PendingIntent.FLAG_IMMUTABLE) {
         if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, code, open, flags))

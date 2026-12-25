@@ -1,0 +1,62 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.11
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: sdkmanager "platforms;android-37" "ndk;28.2.13676358"
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-1.26.11-${{ hashFiles('tools/build-libbox.sh', 'tools/*.patch') }}
+
+      - name: Build native engine
+        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" tools/build-libbox.sh
+
+      - name: Build release variants and run unit tests
+        run: >-
+          ./gradlew
+          :app:assembleFossRelease
+          :app:assemblePlayRelease
+          :app:testFossDebugUnitTest
+          :app:testPlayDebugUnitTest
+          --no-daemon
+          --stacktrace
+
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: unbraid-release-apks
+          path: app/build/outputs/apk/*/release/*.apk
+          if-no-files-found: error
+          retention-days: 14

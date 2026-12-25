@@ -55,6 +55,13 @@ private fun withoutIntent(provider: String, blob: String): String = runCatching 
     }
 }.getOrDefault(blob)
 
+private fun packageInfo(pm: android.content.pm.PackageManager, pkg: String, flags: Long): android.content.pm.PackageInfo {
+    if (android.os.Build.VERSION.SDK_INT >= 33)
+        return pm.getPackageInfo(pkg, android.content.pm.PackageManager.PackageInfoFlags.of(flags))
+    @Suppress("DEPRECATION")
+    return pm.getPackageInfo(pkg, flags.toInt())
+}
+
 /** Android verifies the rotation lineage for a single signer. Multiple signers identify the app as one exact set. */
 internal data class AppIdentity(val current: String, val ancestors: Set<String>) {
     fun accepts(pin: String?) = !pin.isNullOrEmpty() &&
@@ -62,8 +69,7 @@ internal data class AppIdentity(val current: String, val ancestors: Set<String>)
 
     companion object {
         fun read(pm: android.content.pm.PackageManager, pkg: String): AppIdentity? = runCatching {
-            from(pm.getPackageInfo(pkg, android.content.pm.PackageManager.PackageInfoFlags.of(
-                android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES.toLong())))
+            from(packageInfo(pm, pkg, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES.toLong()))
         }.getOrNull()
 
         fun from(info: android.content.pm.PackageInfo): AppIdentity? {
@@ -90,7 +96,7 @@ internal sealed interface InstallState {
             val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES.toLong() or
                 if (includeArchived && android.os.Build.VERSION.SDK_INT >= 35) android.content.pm.PackageManager.MATCH_ARCHIVED_PACKAGES else 0L
             return try {
-                val info = pm.getPackageInfo(pkg, android.content.pm.PackageManager.PackageInfoFlags.of(flags))
+                val info = packageInfo(pm, pkg, flags)
                 val app = info.applicationInfo ?: return Unknown
                 val archived = android.os.Build.VERSION.SDK_INT >= 35 && app.isArchived
                 if (archived && !includeArchived || !archived && app.flags and android.content.pm.ApplicationInfo.FLAG_INSTALLED == 0) Absent
