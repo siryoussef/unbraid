@@ -55,7 +55,7 @@ done
 OUT="$ROOT/app/libs/libbox.new.aar" # gomobile insists on the .aar suffix
 # Go marks freed heap pages for lazy release on Android. Use madvdontneed=1 so Android
 # stops counting them immediately instead of showing a huge app after heavy traffic until memory pressure.
-"$BIN/gomobile" bind -o "$OUT" -target android/arm64 -androidapi 33 -javapkg=io.nekohasekai -libname=box -trimpath -buildvcs=false \
+"$BIN/gomobile" bind -o "$OUT" -target android/arm64 -androidapi 29 -javapkg=io.nekohasekai -libname=box -trimpath -buildvcs=false \
   -ldflags "-X github.com/sagernet/sing-box/constant.Version=1.14.7 -X runtime.godebugDefault=multipathtcp=0,tlssha1=1,madvdontneed=1 -checklinkname=0 -s -w -buildid=" \
   -tags with_gvisor,with_wireguard,with_utls,with_tailscale,ts_omit_logtail,ts_omit_cachenetmap,ts_omit_ssh,ts_omit_drive,ts_omit_taildrop,ts_omit_webclient,ts_omit_doctor,ts_omit_capture,ts_omit_kube,ts_omit_aws,ts_omit_synology,ts_omit_bird,with_openvpn,badlinkname,tfogo_checklinkname0 \
   ./experimental/libbox
